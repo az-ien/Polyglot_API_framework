@@ -1,0 +1,27 @@
+{
+  "id": "placeorder-type-mismatch-status-as-array",
+  "category": "type-mismatch",
+  "title": "status as array",
+  "method": "POST",
+  "path": "/store/order",
+  "payload": {
+    "id": 1,
+    "petId": 1,
+    "quantity": 1,
+    "status": [
+      "bad"
+    ],
+    "complete": false
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

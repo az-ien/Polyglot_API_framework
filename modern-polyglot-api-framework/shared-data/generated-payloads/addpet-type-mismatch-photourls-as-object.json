@@ -1,0 +1,26 @@
+{
+  "id": "addpet-type-mismatch-photourls-as-object",
+  "category": "type-mismatch",
+  "title": "photoUrls as object",
+  "method": "POST",
+  "path": "/pet",
+  "payload": {
+    "id": 1,
+    "name": "sample",
+    "photoUrls": {
+      "nested": true
+    },
+    "status": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

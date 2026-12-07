@@ -1,0 +1,25 @@
+{
+  "id": "addpet-unexpected-field-unexpected-field",
+  "category": "unexpected-field",
+  "title": "unexpected field",
+  "method": "POST",
+  "path": "/pet",
+  "payload": {
+    "id": 1,
+    "name": "sample",
+    "photoUrls": [],
+    "status": "sample",
+    "unexpectedField": "<script>alert(1)</script>"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

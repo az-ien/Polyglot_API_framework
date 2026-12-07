@@ -1,6 +1,6 @@
 # Modern polyglot API framework
 
-Contract-first API tests for [DummyJSON](https://dummyjson.com), written three times so the same specification, environment file, fuzz corpus, and Pact file feed TypeScript, Java, and Python. Each suite writes [CTRF](https://ctrf.io) JSON. A merger turns those files into one CTRF document and a static HTML report.
+Contract-first API tests for the [Swagger Petstore](https://petstore3.swagger.io/), written three times so the same specification, environment file, fuzz corpus, and Pact file feed TypeScript, Java, and Python. Each suite writes [CTRF](https://ctrf.io) JSON. A merger turns those files into one CTRF document and a static HTML report. Pushes to `main` run this suite against `https://petstore3.swagger.io/api/v3`.
 
 ```mermaid
 flowchart LR
@@ -36,9 +36,9 @@ flowchart LR
 
 | Suite | Runtime | Proves |
 | --- | --- | --- |
-| `suites/playwright-ts` | Playwright request client, Pact JS, `playwright-ctrf-json-reporter` | Login, carts, and the consumer contract for `GET /products` |
-| `suites/java-restassured` | Java 17, RestAssured, JUnit 5, JSON Schema | Product responses match `products-schema.json` and the Pact file describes `GET /products` |
-| `suites/python-pytest` | Pytest, HTTPX, Requests, Pydantic, Pact Python | Generated auth payloads are rejected, and DummyJSON honours the Pact file |
+| `suites/playwright-ts` | Playwright request client, Pact JS, `playwright-ctrf-json-reporter` | Login and smoke calls from `scenarios.yaml`, and writes the Pact consumer file |
+| `suites/java-restassured` | Java 17, RestAssured, JUnit 5, JSON Schema | The same calls, validated against the OpenAPI response schema, and the Pact file names the scenario operation |
+| `suites/python-pytest` | Pytest, HTTPX, Requests, Pydantic, Pact Python | The same calls, generated payloads do not return HTTP 5xx, and the provider honours the Pact file |
 
 PyPI publishes the Pytest CTRF plugin as `pytest-json-ctrf`. There is no `pytest-ctrf` distribution. The plugin's flag is still `pytest --ctrf`. Java uses `npx junit-to-ctrf` on the Surefire XML. Playwright's CTRF reporter is configured with `screenshot: true`.
 
@@ -50,6 +50,7 @@ Failed Python tests append the last HTTP exchange to the Pytest traceback. Faile
 modern-polyglot-api-framework/
 ├── .github/workflows/api-tests.yml
 ├── specs/openapi.yaml
+├── specs/scenarios.yaml
 ├── specs/environments.json
 ├── ai-generator/
 ├── shared-data/generated-payloads/
@@ -63,7 +64,7 @@ modern-polyglot-api-framework/
 └── README.md
 ```
 
-`specs/environments.json` selects DummyJSON and holds the public demo user `emilys` / `emilyspass`. Override the target without editing the file:
+`specs/environments.json` selects Petstore at `https://petstore3.swagger.io/api/v3`. The demo login is `test` / `abc123`. Override the target without editing the file:
 
 | Variable | Effect |
 | --- | --- |
@@ -74,14 +75,26 @@ modern-polyglot-api-framework/
 | `OPENAI_BASE_URL` | OpenAI-compatible API root. Default `https://api.openai.com/v1` |
 | `OPENAI_MODEL` | Chat model. Default `gpt-4o-mini` |
 
-Do not commit real credentials. The demo password is published by DummyJSON so the suites run out of the box.
+Do not commit real credentials. Petstore accepts the demo user so the suites run out of the box. The GitHub workflow sets `API_ENV=petstore` on a push to `main`. The base URL stays in `specs/environments.json`.
+
+## Switching APIs
+
+Replace three files, then regenerate payloads and run the suites. The test source stays as it is.
+
+| File | Change |
+| --- | --- |
+| `specs/openapi.yaml` | Operations, parameters, request bodies, and response schemas |
+| `specs/environments.json` | `baseUrl`, `auth.username`, and `auth.password` |
+| `specs/scenarios.yaml` | `login.operationId`, `pact.operationId`, and the ordered `smoke` steps |
+
+`{{name}}` in a smoke step reads a value saved by an earlier step. `save: { petId: "[0].id" }` stores the first array element's `id`. A login success can require a status and `bodyContains`. The Pact body is built from the required primitive fields of the chosen operation's 200 schema. Java checks the live JSON against that same schema.
 
 ## Prerequisites
 
 - Node.js 20 or newer
 - Python 3.11 or newer
 - JDK 17 or newer and Maven 3.9
-- Network access to `https://dummyjson.com`
+- Network access to `https://petstore3.swagger.io`
 
 On Windows, run the commands below from PowerShell inside this directory. The Makefile uses one command per target, so GNU Make, `choco install make`, or Git Bash can run the same targets.
 
@@ -101,7 +114,7 @@ The generator always writes a deterministic offline corpus from `specs/openapi.y
 
 ## Run
 
-Run the Playwright consumer first. It writes `shared-data/pacts/polyglot-playwright-consumer-dummyjson-products.json`. Java reads that file, and Pytest replays it against DummyJSON. The checked-in pact lets Java and Python run in parallel with TypeScript in CI.
+Run the Playwright consumer first. It writes `shared-data/pacts/polyglot-playwright-consumer-petstore-pets.json`. Java reads that file, and Pytest replays it against Petstore. The checked-in pact lets Java and Python run in parallel with TypeScript in CI.
 
 ```powershell
 npm --prefix suites/playwright-ts test
@@ -129,6 +142,6 @@ This repository's workflow is `../.github/workflows/api-tests.yml`. It runs the 
 
 ## Contract and fuzz notes
 
-The Pact consumer does not call DummyJSON. It calls the Pact mock server and writes the contract. Provider verification is the Python Pact verifier, which sends `GET /products?limit=1` to the configured base URL and checks the live JSON against the matchers. The interaction has no provider state, because DummyJSON already serves a product catalog.
+The Pact consumer calls the Pact mock server and writes `shared-data/pacts/`. Pytest replays that file against `baseUrl`. The current scenario's pact operation is `findPetsByStatus`, so verification sends `GET /pet/findByStatus?status=available`.
 
-Auth fuzz cases must come back as HTTP 400, 401, 403, 415, or 422 and must not contain `accessToken`. Payloads for other operations in the OpenAPI document are sent as well; those calls are only required to avoid HTTP 5xx, because DummyJSON accepts some invalid cart bodies on purpose. `expiresInMins` is not sent as a string, array, or object: DummyJSON answers those values with HTTP 500.
+Generated payloads come from every JSON request body in the OpenAPI document. The fuzz test requires those calls to stay below HTTP 500.

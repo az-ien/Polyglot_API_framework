@@ -1,0 +1,24 @@
+{
+  "id": "addpet-type-mismatch-photourls-as-number",
+  "category": "type-mismatch",
+  "title": "photoUrls as number",
+  "method": "POST",
+  "path": "/pet",
+  "payload": {
+    "id": 1,
+    "name": "sample",
+    "photoUrls": 1,
+    "status": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

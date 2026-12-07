@@ -1,0 +1,48 @@
+consumer: polyglot-playwright-consumer
+provider: petstore-pets
+login:
+  operationId: loginUser
+  success:
+    status: 200
+    bodyContains: logged in user session
+pact:
+  operationId: findPetsByStatus
+  query:
+    status: available
+smoke:
+  - id: available-pets
+    operationId: findPetsByStatus
+    query:
+      status: available
+    expect:
+      status: 200
+      kind: array
+      minItems: 1
+      itemsRequired: [id, name]
+    save:
+      petId: "[0].id"
+  - id: pet-by-id
+    operationId: getPetById
+    path:
+      petId: "{{petId}}"
+    expect:
+      status: 200
+      kind: object
+      required: [id, name]
+      equals:
+        id: "{{petId}}"
+  - id: place-order
+    operationId: placeOrder
+    body:
+      petId: "{{petId}}"
+      quantity: 1
+      status: placed
+      complete: false
+    expect:
+      status: 200
+      kind: object
+      required: [petId, quantity, status]
+      equals:
+        petId: "{{petId}}"
+        quantity: 1
+        status: placed

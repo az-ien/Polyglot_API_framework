@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+env:
+  API_ENV: petstore
+
 jobs:
   typescript:
     name: Playwright

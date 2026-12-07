@@ -1,0 +1,24 @@
+{
+  "id": "addpet-null-name-as-null",
+  "category": "null",
+  "title": "name as null",
+  "method": "POST",
+  "path": "/pet",
+  "payload": {
+    "id": 1,
+    "name": null,
+    "photoUrls": [],
+    "status": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

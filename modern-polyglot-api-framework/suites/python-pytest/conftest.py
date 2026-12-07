@@ -18,17 +18,14 @@ SECRET_PATTERN = re.compile(
 
 
 class AuthSettings(BaseModel):
-    loginPath: str
     username: str
     password: str
-    expiresInMins: int
 
 
 class TargetEnvironment(BaseModel):
     name: str
     baseUrl: str
     auth: AuthSettings
-    resources: dict[str, str]
     requestTimeoutMs: int
 
 

@@ -1,20 +1,14 @@
 {
-  "activeEnvironment": "dummyjson",
+  "activeEnvironment": "petstore",
   "environments": {
-    "dummyjson": {
-      "name": "dummyjson",
-      "baseUrl": "https://dummyjson.com",
+    "petstore": {
+      "name": "petstore",
+      "baseUrl": "https://petstore3.swagger.io/api/v3",
       "auth": {
-        "loginPath": "/auth/login",
-        "username": "emilys",
-        "password": "emilyspass",
-        "expiresInMins": 30
+        "username": "test",
+        "password": "abc123"
       },
-      "resources": {
-        "products": "/products",
-        "carts": "/carts"
-      },
-      "requestTimeoutMs": 15000
+      "requestTimeoutMs": 20000
     }
   }
 }

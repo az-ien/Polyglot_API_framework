@@ -2,14 +2,16 @@
   "name": "polyglot-playwright-api-suite",
   "private": true,
   "version": "1.0.0",
-  "description": "Playwright API tests, Pact consumer contracts, and CTRF reporting for DummyJSON.",
+  "description": "Playwright API tests, Pact consumer contracts, and CTRF reporting driven by the shared OpenAPI document.",
   "scripts": {
     "test": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
     "@pact-foundation/pact": "^15.0.1",
+    "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.15.0",
+    "js-yaml": "^4.1.0",
     "playwright-ctrf-json-reporter": "^0.0.22",
     "typescript": "^5.8.3"
   }

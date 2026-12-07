@@ -159,6 +159,8 @@ def offline_cases(operation: dict[str, Any]) -> list[dict[str, Any]]:
 
     for name, field in properties.items():
         for category, value in mismatch_values(name, field if isinstance(field, dict) else {}):
+            if category == "null" and name not in required:
+                continue
             payload = dict(baseline)
             payload[name] = value
             label = f"{name} as {json_kind(value)}"

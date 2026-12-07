@@ -54,7 +54,7 @@ def main() -> int:
         "results": {
             "tool": {"name": "polyglot-ctrf-merge", "version": "1.0.0"},
             "summary": summary,
-            "environment": {"testEnvironment": "dummyjson"},
+            "environment": {"testEnvironment": "petstore"},
             "tests": tests,
         },
     }

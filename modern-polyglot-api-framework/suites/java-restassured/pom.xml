@@ -8,7 +8,7 @@
   <artifactId>java-restassured</artifactId>
   <version>1.0.0</version>
   <name>polyglot-java-restassured</name>
-  <description>RestAssured contract and schema checks for DummyJSON products.</description>
+  <description>RestAssured checks driven by the shared OpenAPI document and scenario file.</description>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -41,6 +41,12 @@
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.dataformat</groupId>
+      <artifactId>jackson-dataformat-yaml</artifactId>
       <version>${jackson.version}</version>
       <scope>test</scope>
     </dependency>

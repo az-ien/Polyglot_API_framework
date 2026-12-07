@@ -1,378 +1,190 @@
 openapi: 3.0.3
 info:
-  title: DummyJSON Commerce API
+  title: Swagger Petstore
   version: 1.0.0
   description: |
-    Contract slice used by the polyglot API framework. It covers the DummyJSON
-    authentication, product, and cart resources exercised by the suites.
+    Contract slice for the public Petstore used by the polyglot API framework.
+    Covers login, available pets, and store orders.
   license:
-    name: MIT
-    url: https://opensource.org/licenses/MIT
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
 servers:
-  - url: https://dummyjson.com
-    description: DummyJSON public demo API
+  - url: https://petstore3.swagger.io/api/v3
+    description: Swagger Petstore 3 demo API
 tags:
-  - name: Auth
-  - name: Products
-  - name: Carts
+  - name: User
+  - name: Pet
+  - name: Store
 paths:
-  /auth/login:
+  /user/login:
+    get:
+      tags: [User]
+      operationId: loginUser
+      summary: Log a user into the store
+      parameters:
+        - name: username
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: password
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A session message
+          content:
+            application/json:
+              schema:
+                type: string
+              example: "Logged in user session: 123"
+  /pet/findByStatus:
+    get:
+      tags: [Pet]
+      operationId: findPetsByStatus
+      summary: Find pets by status
+      parameters:
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [available, pending, sold]
+      responses:
+        "200":
+          description: Pets matching the status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Pet"
+        "400":
+          description: The status value was rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+  /pet/{petId}:
+    get:
+      tags: [Pet]
+      operationId: getPetById
+      summary: Find a pet by id
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: The pet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pet"
+        "404":
+          description: Pet not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+  /pet:
     post:
-      tags: [Auth]
-      operationId: login
-      summary: Exchange a username and password for access tokens
+      tags: [Pet]
+      operationId: addPet
+      summary: Add a pet to the store
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LoginRequest"
-            example:
-              username: emilys
-              password: emilyspass
-              expiresInMins: 30
+              $ref: "#/components/schemas/Pet"
       responses:
         "200":
-          description: Credentials were accepted
+          description: The pet was accepted
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoginResponse"
+                $ref: "#/components/schemas/Pet"
         "400":
-          description: Credentials were missing, malformed, or rejected
+          description: The pet body was rejected
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorMessage"
-  /products:
-    get:
-      tags: [Products]
-      operationId: listProducts
-      summary: List products
-      parameters:
-        - $ref: "#/components/parameters/Limit"
-        - $ref: "#/components/parameters/Skip"
-        - $ref: "#/components/parameters/Select"
-      responses:
-        "200":
-          description: A page of products
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ProductPage"
-        "400":
-          description: The query could not be understood
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorMessage"
-  /products/{id}:
-    get:
-      tags: [Products]
-      operationId: getProduct
-      summary: Fetch one product
-      parameters:
-        - $ref: "#/components/parameters/ProductId"
-      responses:
-        "200":
-          description: The product
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Product"
-        "404":
-          description: No product exists for the supplied id
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorMessage"
-  /carts:
-    get:
-      tags: [Carts]
-      operationId: listCarts
-      summary: List carts
-      parameters:
-        - $ref: "#/components/parameters/Limit"
-        - $ref: "#/components/parameters/Skip"
-      responses:
-        "200":
-          description: A page of carts
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CartPage"
+                $ref: "#/components/schemas/ApiResponse"
+  /store/order:
     post:
-      tags: [Carts]
-      operationId: addCart
-      summary: Create a cart
+      tags: [Store]
+      operationId: placeOrder
+      summary: Place an order
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CartWrite"
+              $ref: "#/components/schemas/Order"
       responses:
-        "201":
-          description: The cart was accepted
+        "200":
+          description: The order was accepted
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Cart"
+                $ref: "#/components/schemas/Order"
         "400":
-          description: The cart body was rejected
+          description: The order body was rejected
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorMessage"
-  /carts/{id}:
-    get:
-      tags: [Carts]
-      operationId: getCart
-      summary: Fetch one cart
-      parameters:
-        - $ref: "#/components/parameters/CartId"
-      responses:
-        "200":
-          description: The cart
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Cart"
-        "404":
-          description: No cart exists for the supplied id
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorMessage"
-  /carts/user/{userId}:
-    get:
-      tags: [Carts]
-      operationId: listCartsByUser
-      summary: List carts that belong to one user
-      parameters:
-        - $ref: "#/components/parameters/UserId"
-        - $ref: "#/components/parameters/Limit"
-      responses:
-        "200":
-          description: A page of carts for the user
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CartPage"
+                $ref: "#/components/schemas/ApiResponse"
 components:
-  parameters:
-    Limit:
-      name: limit
-      in: query
-      required: false
-      schema:
-        type: integer
-        minimum: 0
-        maximum: 100
-    Skip:
-      name: skip
-      in: query
-      required: false
-      schema:
-        type: integer
-        minimum: 0
-    Select:
-      name: select
-      in: query
-      required: false
-      schema:
-        type: string
-    ProductId:
-      name: id
-      in: path
-      required: true
-      schema:
-        type: integer
-        minimum: 1
-    CartId:
-      name: id
-      in: path
-      required: true
-      schema:
-        type: integer
-        minimum: 1
-    UserId:
-      name: userId
-      in: path
-      required: true
-      schema:
-        type: integer
-        minimum: 1
   schemas:
-    LoginRequest:
+    Pet:
       type: object
-      additionalProperties: false
-      required: [username, password]
+      additionalProperties: true
+      required: [name, photoUrls]
       properties:
-        username:
-          type: string
-          minLength: 1
-          maxLength: 64
-        password:
+        id:
+          type: integer
+          format: int64
+        name:
           type: string
           minLength: 1
           maxLength: 128
-        expiresInMins:
-          type: integer
-          minimum: 1
-          maximum: 1440
-    LoginResponse:
-      type: object
-      required: [accessToken, refreshToken, id, username, email, firstName, lastName, gender, image]
-      properties:
-        accessToken:
-          type: string
-        refreshToken:
-          type: string
-        id:
-          type: integer
-        username:
-          type: string
-        email:
-          type: string
-          format: email
-        firstName:
-          type: string
-        lastName:
-          type: string
-        gender:
-          type: string
-        image:
-          type: string
-          format: uri
-    ErrorMessage:
-      type: object
-      required: [message]
-      properties:
-        message:
-          type: string
-    Product:
-      type: object
-      additionalProperties: true
-      required: [id, title, price]
-      properties:
-        id:
-          type: integer
-        title:
-          type: string
-        description:
-          type: string
-        category:
-          type: string
-        price:
-          type: number
-        discountPercentage:
-          type: number
-        rating:
-          type: number
-        stock:
-          type: integer
-        brand:
-          type: string
-        sku:
-          type: string
-        thumbnail:
-          type: string
-    ProductPage:
-      type: object
-      additionalProperties: true
-      required: [products, total, skip, limit]
-      properties:
-        products:
+        photoUrls:
           type: array
           items:
-            $ref: "#/components/schemas/Product"
-        total:
-          type: integer
-          minimum: 0
-        skip:
-          type: integer
-          minimum: 0
-        limit:
-          type: integer
-          minimum: 0
-    CartProduct:
+            type: string
+        status:
+          type: string
+          enum: [available, pending, sold]
+    Order:
       type: object
-      required: [id, title, price, quantity, total]
+      additionalProperties: true
       properties:
         id:
           type: integer
-        title:
-          type: string
-        price:
-          type: number
+          format: int64
+        petId:
+          type: integer
+          format: int64
         quantity:
           type: integer
-        total:
-          type: number
-        discountPercentage:
-          type: number
-        discountedTotal:
-          type: number
-        thumbnail:
-          type: string
-    Cart:
-      type: object
-      additionalProperties: true
-      required: [id, products, total, userId, totalProducts, totalQuantity]
-      properties:
-        id:
-          type: integer
-        products:
-          type: array
-          items:
-            $ref: "#/components/schemas/CartProduct"
-        total:
-          type: number
-        discountedTotal:
-          type: number
-        userId:
-          type: integer
-        totalProducts:
-          type: integer
-        totalQuantity:
-          type: integer
-    CartPage:
-      type: object
-      additionalProperties: true
-      required: [carts, total, skip, limit]
-      properties:
-        carts:
-          type: array
-          items:
-            $ref: "#/components/schemas/Cart"
-        total:
-          type: integer
-          minimum: 0
-        skip:
-          type: integer
-          minimum: 0
-        limit:
-          type: integer
-          minimum: 0
-    CartWrite:
-      type: object
-      additionalProperties: false
-      required: [userId, products]
-      properties:
-        userId:
-          type: integer
           minimum: 1
-        products:
-          type: array
-          minItems: 1
-          items:
-            type: object
-            required: [id, quantity]
-            properties:
-              id:
-                type: integer
-                minimum: 1
-              quantity:
-                type: integer
-                minimum: 1
+        status:
+          type: string
+          enum: [placed, approved, delivered]
+        complete:
+          type: boolean
+    ApiResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+        type:
+          type: string
+        message:
+          type: string

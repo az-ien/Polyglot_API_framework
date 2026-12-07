@@ -1,0 +1,25 @@
+{
+  "id": "placeorder-boundary-boundary-in-status",
+  "category": "boundary",
+  "title": "boundary in status",
+  "method": "POST",
+  "path": "/store/order",
+  "payload": {
+    "id": 1,
+    "petId": 1,
+    "quantity": 1,
+    "status": "../../../../etc/passwd",
+    "complete": false
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "addpet-type-mismatch-status-as-number",
+  "category": "type-mismatch",
+  "title": "status as number",
+  "method": "POST",
+  "path": "/pet",
+  "payload": {
+    "id": 1,
+    "name": "sample",
+    "photoUrls": [],
+    "status": 1
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

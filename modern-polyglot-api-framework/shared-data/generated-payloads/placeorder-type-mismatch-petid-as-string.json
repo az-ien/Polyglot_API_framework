@@ -1,0 +1,25 @@
+{
+  "id": "placeorder-type-mismatch-petid-as-string",
+  "category": "type-mismatch",
+  "title": "petId as string",
+  "method": "POST",
+  "path": "/store/order",
+  "payload": {
+    "id": 1,
+    "petId": "not-a-number",
+    "quantity": 1,
+    "status": "sample",
+    "complete": false
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

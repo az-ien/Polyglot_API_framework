@@ -1,0 +1,25 @@
+{
+  "id": "placeorder-xss-xss-in-status-2",
+  "category": "xss",
+  "title": "xss in status",
+  "method": "POST",
+  "path": "/store/order",
+  "payload": {
+    "id": 1,
+    "petId": 1,
+    "quantity": 1,
+    "status": "\"><img src=x onerror=alert(1)>",
+    "complete": false
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

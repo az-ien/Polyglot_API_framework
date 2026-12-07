@@ -2,20 +2,14 @@ import fs from "fs";
 import path from "path";
 
 export interface AuthSettings {
-  loginPath: string;
   username: string;
   password: string;
-  expiresInMins: number;
 }
 
 export interface TargetEnvironment {
   name: string;
   baseUrl: string;
   auth: AuthSettings;
-  resources: {
-    products: string;
-    carts: string;
-  };
   requestTimeoutMs: number;
 }
 

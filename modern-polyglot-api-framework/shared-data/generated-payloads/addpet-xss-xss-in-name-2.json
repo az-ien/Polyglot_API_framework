@@ -1,0 +1,24 @@
+{
+  "id": "addpet-xss-xss-in-name-2",
+  "category": "xss",
+  "title": "xss in name",
+  "method": "POST",
+  "path": "/pet",
+  "payload": {
+    "id": 1,
+    "name": "\"><img src=x onerror=alert(1)>",
+    "photoUrls": [],
+    "status": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

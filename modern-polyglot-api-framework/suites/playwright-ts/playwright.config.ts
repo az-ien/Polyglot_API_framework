@@ -22,13 +22,13 @@ export default defineConfig({
         outputDir: reportsDir,
         screenshot: true,
         testType: "api",
-        appName: "dummyjson",
+        appName: environment.name,
         testEnvironment: environment.name,
       },
     ],
   ],
   use: {
-    baseURL: environment.baseUrl,
+    baseURL: environment.baseUrl.endsWith("/") ? environment.baseUrl : `${environment.baseUrl}/`,
     extraHTTPHeaders: {
       Accept: "application/json",
     },

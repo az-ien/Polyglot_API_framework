@@ -1,0 +1,25 @@
+{
+  "id": "placeorder-boundary-empty-status",
+  "category": "boundary",
+  "title": "empty status",
+  "method": "POST",
+  "path": "/store/order",
+  "payload": {
+    "id": 1,
+    "petId": 1,
+    "quantity": 1,
+    "status": "",
+    "complete": false
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

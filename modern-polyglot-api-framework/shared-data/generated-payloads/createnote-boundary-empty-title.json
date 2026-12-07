@@ -1,0 +1,23 @@
+{
+  "id": "createnote-boundary-empty-title",
+  "category": "boundary",
+  "title": "empty title",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": "",
+    "description": "sample",
+    "category": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "createnote-sqli-sqli-in-title",
+  "category": "sqli",
+  "title": "sqli in title",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": "' OR '1'='1",
+    "description": "sample",
+    "category": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

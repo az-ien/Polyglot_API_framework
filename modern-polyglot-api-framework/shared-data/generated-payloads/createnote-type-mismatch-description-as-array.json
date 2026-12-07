@@ -1,0 +1,25 @@
+{
+  "id": "createnote-type-mismatch-description-as-array",
+  "category": "type-mismatch",
+  "title": "description as array",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": "sample",
+    "description": [
+      "bad"
+    ],
+    "category": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

@@ -1,48 +1,73 @@
 consumer: polyglot-playwright-consumer
-provider: petstore-pets
+provider: expanding-notes
 login:
   operationId: loginUser
+  body:
+    email: "{{auth.username}}"
+    password: "{{auth.password}}"
   success:
     status: 200
-    bodyContains: logged in user session
+    kind: object
+    required: [success, status, message, data]
+    equals:
+      success: true
+  save:
+    token: data.token
+auth:
+  header: x-auth-token
+  value: "{{token}}"
 pact:
-  operationId: findPetsByStatus
-  query:
-    status: available
+  operationId: healthCheck
 smoke:
-  - id: available-pets
-    operationId: findPetsByStatus
-    query:
-      status: available
-    expect:
-      status: 200
-      kind: array
-      minItems: 1
-      itemsRequired: [id, name]
-    save:
-      petId: "[0].id"
-  - id: pet-by-id
-    operationId: getPetById
-    path:
-      petId: "{{petId}}"
+  - id: health-check
+    operationId: healthCheck
     expect:
       status: 200
       kind: object
-      required: [id, name]
+      required: [success, status, message]
       equals:
-        id: "{{petId}}"
-  - id: place-order
-    operationId: placeOrder
+        success: true
+        message: Notes API is Running
+  - id: create-note
+    operationId: createNote
     body:
-      petId: "{{petId}}"
-      quantity: 1
-      status: placed
-      complete: false
+      title: Polyglot framework note
+      description: Created by the polyglot API framework
+      category: Work
     expect:
       status: 200
       kind: object
-      required: [petId, quantity, status]
+      required: [success, status, message, data]
       equals:
-        petId: "{{petId}}"
-        quantity: 1
-        status: placed
+        success: true
+    save:
+      noteId: data.id
+  - id: list-notes
+    operationId: listNotes
+    expect:
+      status: 200
+      kind: object
+      required: [success, status, message, data]
+      equals:
+        success: true
+  - id: note-by-id
+    operationId: getNoteById
+    path:
+      id: "{{noteId}}"
+    expect:
+      status: 200
+      kind: object
+      required: [success, status, message, data]
+      equals:
+        success: true
+  - id: delete-note
+    operationId: deleteNote
+    path:
+      id: "{{noteId}}"
+    expect:
+      status: 200
+      kind: object
+      required: [success, status, message]
+      equals:
+        success: true
+        message: Note successfully deleted

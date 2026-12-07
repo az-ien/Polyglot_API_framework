@@ -1,0 +1,23 @@
+{
+  "id": "createnote-boundary-boundary-in-title-2",
+  "category": "boundary",
+  "title": "boundary in title",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": "..\\..\\windows\\win.ini",
+    "description": "sample",
+    "category": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

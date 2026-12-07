@@ -1,0 +1,25 @@
+{
+  "id": "createnote-type-mismatch-category-as-array",
+  "category": "type-mismatch",
+  "title": "category as array",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": "sample",
+    "description": "sample",
+    "category": [
+      "bad"
+    ]
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

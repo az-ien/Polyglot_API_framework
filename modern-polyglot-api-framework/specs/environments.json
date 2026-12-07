@@ -1,12 +1,12 @@
 {
-  "activeEnvironment": "petstore",
+  "activeEnvironment": "notes",
   "environments": {
-    "petstore": {
-      "name": "petstore",
-      "baseUrl": "https://petstore3.swagger.io/api/v3",
+    "notes": {
+      "name": "notes",
+      "baseUrl": "https://practice.expandtesting.com/notes/api",
       "auth": {
-        "username": "test",
-        "password": "abc123"
+        "username": "polyglot.framework.notes@example.com",
+        "password": "PolyglotNotes1!"
       },
       "requestTimeoutMs": 20000
     }

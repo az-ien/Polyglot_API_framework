@@ -1,190 +1,196 @@
 openapi: 3.0.3
 info:
-  title: Swagger Petstore
+  title: Practice Software Testing Notes
   version: 1.0.0
   description: |
-    Contract slice for the public Petstore used by the polyglot API framework.
-    Covers login, available pets, and store orders.
-  license:
-    name: Apache 2.0
-    url: https://www.apache.org/licenses/LICENSE-2.0.html
+    Contract slice for the public Notes API used by the polyglot API framework.
+    Covers health, login, and creating, reading, and deleting a note.
 servers:
-  - url: https://petstore3.swagger.io/api/v3
-    description: Swagger Petstore 3 demo API
+  - url: https://practice.expandtesting.com/notes/api
+    description: Practice Software Testing Notes API
 tags:
-  - name: User
-  - name: Pet
-  - name: Store
+  - name: Health
+  - name: Users
+  - name: Notes
 paths:
-  /user/login:
+  /health-check:
     get:
-      tags: [User]
+      tags: [Health]
+      operationId: healthCheck
+      summary: Check that the Notes API is running
+      responses:
+        "200":
+          description: The API is running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /users/login:
+    post:
+      tags: [Users]
       operationId: loginUser
-      summary: Log a user into the store
-      parameters:
-        - name: username
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: password
-          in: query
-          required: false
-          schema:
-            type: string
+      summary: Log in with email and password
       responses:
         "200":
-          description: A session message
+          description: Login succeeded and a token was returned
           content:
             application/json:
               schema:
-                type: string
-              example: "Logged in user session: 123"
-  /pet/findByStatus:
+                $ref: "#/components/schemas/AuthResponse"
+  /notes:
     get:
-      tags: [Pet]
-      operationId: findPetsByStatus
-      summary: Find pets by status
-      parameters:
-        - name: status
-          in: query
-          required: true
-          schema:
-            type: string
-            enum: [available, pending, sold]
+      tags: [Notes]
+      operationId: listNotes
+      summary: List notes for the logged-in user
       responses:
         "200":
-          description: Pets matching the status
+          description: The notes belonging to the user
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Pet"
-        "400":
-          description: The status value was rejected
+                $ref: "#/components/schemas/NoteList"
+    post:
+      tags: [Notes]
+      operationId: createNote
+      summary: Create a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteCreate"
+      responses:
+        "200":
+          description: The note was created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ApiResponse"
-  /pet/{petId}:
+                $ref: "#/components/schemas/NoteEnvelope"
+  /notes/{id}:
     get:
-      tags: [Pet]
-      operationId: getPetById
-      summary: Find a pet by id
+      tags: [Notes]
+      operationId: getNoteById
+      summary: Read one note
       parameters:
-        - name: petId
+        - name: id
           in: path
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       responses:
         "200":
-          description: The pet
+          description: The note
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Pet"
-        "404":
-          description: Pet not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponse"
-  /pet:
-    post:
-      tags: [Pet]
-      operationId: addPet
-      summary: Add a pet to the store
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/Pet"
+                $ref: "#/components/schemas/NoteEnvelope"
+    delete:
+      tags: [Notes]
+      operationId: deleteNote
+      summary: Delete one note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
       responses:
         "200":
-          description: The pet was accepted
+          description: The note was deleted
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Pet"
-        "400":
-          description: The pet body was rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponse"
-  /store/order:
-    post:
-      tags: [Store]
-      operationId: placeOrder
-      summary: Place an order
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/Order"
-      responses:
-        "200":
-          description: The order was accepted
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Order"
-        "400":
-          description: The order body was rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponse"
+                $ref: "#/components/schemas/StatusMessage"
 components:
   schemas:
-    Pet:
+    StatusMessage:
       type: object
       additionalProperties: true
-      required: [name, photoUrls]
+      required: [success, status, message]
       properties:
-        id:
-          type: integer
-          format: int64
-        name:
-          type: string
-          minLength: 1
-          maxLength: 128
-        photoUrls:
-          type: array
-          items:
-            type: string
-        status:
-          type: string
-          enum: [available, pending, sold]
-    Order:
-      type: object
-      additionalProperties: true
-      properties:
-        id:
-          type: integer
-          format: int64
-        petId:
-          type: integer
-          format: int64
-        quantity:
-          type: integer
-          minimum: 1
-        status:
-          type: string
-          enum: [placed, approved, delivered]
-        complete:
+        success:
           type: boolean
-    ApiResponse:
-      type: object
-      properties:
-        code:
+        status:
           type: integer
-        type:
-          type: string
         message:
           type: string
+    HealthStatus:
+      type: object
+      additionalProperties: true
+      required: [success, status, message]
+      properties:
+        success:
+          type: boolean
+        status:
+          type: integer
+        message:
+          type: string
+    AuthResponse:
+      type: object
+      additionalProperties: true
+      required: [success, status, message, data]
+      properties:
+        success:
+          type: boolean
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+          required: [token]
+          properties:
+            token:
+              type: string
+    NoteCreate:
+      type: object
+      additionalProperties: true
+      required: [title, description, category]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+    NoteEnvelope:
+      type: object
+      additionalProperties: true
+      required: [success, status, message, data]
+      properties:
+        success:
+          type: boolean
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+          required: [id, title, description, category]
+          properties:
+            id:
+              type: string
+            title:
+              type: string
+            description:
+              type: string
+            category:
+              type: string
+    NoteList:
+      type: object
+      additionalProperties: true
+      required: [success, status, message, data]
+      properties:
+        success:
+          type: boolean
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties: true

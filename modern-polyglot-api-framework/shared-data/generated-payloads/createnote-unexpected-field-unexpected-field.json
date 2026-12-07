@@ -1,0 +1,24 @@
+{
+  "id": "createnote-unexpected-field-unexpected-field",
+  "category": "unexpected-field",
+  "title": "unexpected field",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": "sample",
+    "description": "sample",
+    "category": "sample",
+    "unexpectedField": "<script>alert(1)</script>"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "createnote-xss-xss-in-title-2",
+  "category": "xss",
+  "title": "xss in title",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": "\"><img src=x onerror=alert(1)>",
+    "description": "sample",
+    "category": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

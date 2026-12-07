@@ -1,0 +1,23 @@
+{
+  "id": "createnote-sqli-sqli-in-title-2",
+  "category": "sqli",
+  "title": "sqli in title",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": "admin'--",
+    "description": "sample",
+    "category": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

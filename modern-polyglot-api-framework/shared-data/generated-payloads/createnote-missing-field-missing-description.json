@@ -1,0 +1,22 @@
+{
+  "id": "createnote-missing-field-missing-description",
+  "category": "missing-field",
+  "title": "missing description",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": "sample",
+    "category": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

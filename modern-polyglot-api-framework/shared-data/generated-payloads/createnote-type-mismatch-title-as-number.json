@@ -1,0 +1,23 @@
+{
+  "id": "createnote-type-mismatch-title-as-number",
+  "category": "type-mismatch",
+  "title": "title as number",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": 1,
+    "description": "sample",
+    "category": "sample"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

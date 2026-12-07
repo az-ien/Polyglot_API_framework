@@ -1,0 +1,23 @@
+{
+  "id": "createnote-null-category-as-null",
+  "category": "null",
+  "title": "category as null",
+  "method": "POST",
+  "path": "/notes",
+  "payload": {
+    "title": "sample",
+    "description": "sample",
+    "category": null
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

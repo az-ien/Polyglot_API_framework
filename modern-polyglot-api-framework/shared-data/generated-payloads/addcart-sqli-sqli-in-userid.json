@@ -1,0 +1,22 @@
+{
+  "id": "addcart-sqli-sqli-in-userid",
+  "category": "sqli",
+  "title": "sqli in userId",
+  "method": "POST",
+  "path": "/carts",
+  "payload": {
+    "userId": "' OR '1'='1",
+    "products": []
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

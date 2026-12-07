@@ -1,0 +1,23 @@
+{
+  "id": "login-sqli-sqli-in-username-2",
+  "category": "sqli",
+  "title": "sqli in username",
+  "method": "POST",
+  "path": "/auth/login",
+  "payload": {
+    "username": "admin'--",
+    "password": "invalid-password",
+    "expiresInMins": 1
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

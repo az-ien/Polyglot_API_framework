@@ -1,0 +1,22 @@
+{
+  "id": "addcart-xss-xss-in-userid",
+  "category": "xss",
+  "title": "xss in userId",
+  "method": "POST",
+  "path": "/carts",
+  "payload": {
+    "userId": "<script>alert(1)</script>",
+    "products": []
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

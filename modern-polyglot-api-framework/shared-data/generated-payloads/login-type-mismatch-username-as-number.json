@@ -1,0 +1,23 @@
+{
+  "id": "login-type-mismatch-username-as-number",
+  "category": "type-mismatch",
+  "title": "username as number",
+  "method": "POST",
+  "path": "/auth/login",
+  "payload": {
+    "username": 1,
+    "password": "invalid-password",
+    "expiresInMins": 1
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

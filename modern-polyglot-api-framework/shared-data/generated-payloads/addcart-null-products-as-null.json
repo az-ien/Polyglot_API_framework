@@ -1,0 +1,22 @@
+{
+  "id": "addcart-null-products-as-null",
+  "category": "null",
+  "title": "products as null",
+  "method": "POST",
+  "path": "/carts",
+  "payload": {
+    "userId": 1,
+    "products": null
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

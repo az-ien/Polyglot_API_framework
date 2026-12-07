@@ -1,0 +1,23 @@
+{
+  "id": "login-null-username-as-null",
+  "category": "null",
+  "title": "username as null",
+  "method": "POST",
+  "path": "/auth/login",
+  "payload": {
+    "username": null,
+    "password": "invalid-password",
+    "expiresInMins": 1
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

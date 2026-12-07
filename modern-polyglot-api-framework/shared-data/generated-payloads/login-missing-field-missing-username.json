@@ -1,0 +1,22 @@
+{
+  "id": "login-missing-field-missing-username",
+  "category": "missing-field",
+  "title": "missing username",
+  "method": "POST",
+  "path": "/auth/login",
+  "payload": {
+    "password": "invalid-password",
+    "expiresInMins": 1
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

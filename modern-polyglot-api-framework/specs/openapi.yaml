@@ -1,0 +1,378 @@
+openapi: 3.0.3
+info:
+  title: DummyJSON Commerce API
+  version: 1.0.0
+  description: |
+    Contract slice used by the polyglot API framework. It covers the DummyJSON
+    authentication, product, and cart resources exercised by the suites.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: https://dummyjson.com
+    description: DummyJSON public demo API
+tags:
+  - name: Auth
+  - name: Products
+  - name: Carts
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Exchange a username and password for access tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+            example:
+              username: emilys
+              password: emilyspass
+              expiresInMins: 30
+      responses:
+        "200":
+          description: Credentials were accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Credentials were missing, malformed, or rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+  /products:
+    get:
+      tags: [Products]
+      operationId: listProducts
+      summary: List products
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Skip"
+        - $ref: "#/components/parameters/Select"
+      responses:
+        "200":
+          description: A page of products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductPage"
+        "400":
+          description: The query could not be understood
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+  /products/{id}:
+    get:
+      tags: [Products]
+      operationId: getProduct
+      summary: Fetch one product
+      parameters:
+        - $ref: "#/components/parameters/ProductId"
+      responses:
+        "200":
+          description: The product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: No product exists for the supplied id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+  /carts:
+    get:
+      tags: [Carts]
+      operationId: listCarts
+      summary: List carts
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Skip"
+      responses:
+        "200":
+          description: A page of carts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartPage"
+    post:
+      tags: [Carts]
+      operationId: addCart
+      summary: Create a cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartWrite"
+      responses:
+        "201":
+          description: The cart was accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+        "400":
+          description: The cart body was rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+  /carts/{id}:
+    get:
+      tags: [Carts]
+      operationId: getCart
+      summary: Fetch one cart
+      parameters:
+        - $ref: "#/components/parameters/CartId"
+      responses:
+        "200":
+          description: The cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+        "404":
+          description: No cart exists for the supplied id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+  /carts/user/{userId}:
+    get:
+      tags: [Carts]
+      operationId: listCartsByUser
+      summary: List carts that belong to one user
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: A page of carts for the user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartPage"
+components:
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 100
+    Skip:
+      name: skip
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+    Select:
+      name: select
+      in: query
+      required: false
+      schema:
+        type: string
+    ProductId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    CartId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  schemas:
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 64
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+        expiresInMins:
+          type: integer
+          minimum: 1
+          maximum: 1440
+    LoginResponse:
+      type: object
+      required: [accessToken, refreshToken, id, username, email, firstName, lastName, gender, image]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        gender:
+          type: string
+        image:
+          type: string
+          format: uri
+    ErrorMessage:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+    Product:
+      type: object
+      additionalProperties: true
+      required: [id, title, price]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        discountPercentage:
+          type: number
+        rating:
+          type: number
+        stock:
+          type: integer
+        brand:
+          type: string
+        sku:
+          type: string
+        thumbnail:
+          type: string
+    ProductPage:
+      type: object
+      additionalProperties: true
+      required: [products, total, skip, limit]
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+          minimum: 0
+        skip:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 0
+    CartProduct:
+      type: object
+      required: [id, title, price, quantity, total]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: integer
+        total:
+          type: number
+        discountPercentage:
+          type: number
+        discountedTotal:
+          type: number
+        thumbnail:
+          type: string
+    Cart:
+      type: object
+      additionalProperties: true
+      required: [id, products, total, userId, totalProducts, totalQuantity]
+      properties:
+        id:
+          type: integer
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartProduct"
+        total:
+          type: number
+        discountedTotal:
+          type: number
+        userId:
+          type: integer
+        totalProducts:
+          type: integer
+        totalQuantity:
+          type: integer
+    CartPage:
+      type: object
+      additionalProperties: true
+      required: [carts, total, skip, limit]
+      properties:
+        carts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Cart"
+        total:
+          type: integer
+          minimum: 0
+        skip:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 0
+    CartWrite:
+      type: object
+      additionalProperties: false
+      required: [userId, products]
+      properties:
+        userId:
+          type: integer
+          minimum: 1
+        products:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [id, quantity]
+            properties:
+              id:
+                type: integer
+                minimum: 1
+              quantity:
+                type: integer
+                minimum: 1

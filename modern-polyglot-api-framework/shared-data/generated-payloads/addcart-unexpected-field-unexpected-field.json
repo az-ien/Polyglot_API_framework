@@ -1,0 +1,23 @@
+{
+  "id": "addcart-unexpected-field-unexpected-field",
+  "category": "unexpected-field",
+  "title": "unexpected field",
+  "method": "POST",
+  "path": "/carts",
+  "payload": {
+    "userId": 1,
+    "products": [],
+    "unexpectedField": "<script>alert(1)</script>"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

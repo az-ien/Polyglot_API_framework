@@ -1,0 +1,22 @@
+{
+  "id": "addcart-boundary-boundary-in-userid",
+  "category": "boundary",
+  "title": "boundary in userId",
+  "method": "POST",
+  "path": "/carts",
+  "payload": {
+    "userId": "../../../../etc/passwd",
+    "products": []
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "addcart-boundary-whitespace-userid",
+  "category": "boundary",
+  "title": "whitespace userId",
+  "method": "POST",
+  "path": "/carts",
+  "payload": {
+    "userId": "   ",
+    "products": []
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

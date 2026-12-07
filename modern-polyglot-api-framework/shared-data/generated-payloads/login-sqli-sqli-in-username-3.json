@@ -1,0 +1,23 @@
+{
+  "id": "login-sqli-sqli-in-username-3",
+  "category": "sqli",
+  "title": "sqli in username",
+  "method": "POST",
+  "path": "/auth/login",
+  "payload": {
+    "username": "1; DROP TABLE users",
+    "password": "invalid-password",
+    "expiresInMins": 1
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

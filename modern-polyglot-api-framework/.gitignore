@@ -1,0 +1,17 @@
+node_modules/
+target/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+*.pyc
+test-results/
+playwright-report/
+blob-report/
+*.log
+.pact/
+reports/*.json
+reports/*.html
+.venv/
+venv/
+.idea/
+*.iml

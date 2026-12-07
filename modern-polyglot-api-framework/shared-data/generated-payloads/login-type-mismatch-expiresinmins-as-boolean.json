@@ -1,0 +1,23 @@
+{
+  "id": "login-type-mismatch-expiresinmins-as-boolean",
+  "category": "type-mismatch",
+  "title": "expiresInMins as boolean",
+  "method": "POST",
+  "path": "/auth/login",
+  "payload": {
+    "username": "not-a-user",
+    "password": "invalid-password",
+    "expiresInMins": true
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

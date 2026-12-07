@@ -1,0 +1,20 @@
+{
+  "activeEnvironment": "dummyjson",
+  "environments": {
+    "dummyjson": {
+      "name": "dummyjson",
+      "baseUrl": "https://dummyjson.com",
+      "auth": {
+        "loginPath": "/auth/login",
+        "username": "emilys",
+        "password": "emilyspass",
+        "expiresInMins": 30
+      },
+      "resources": {
+        "products": "/products",
+        "carts": "/carts"
+      },
+      "requestTimeoutMs": 15000
+    }
+  }
+}

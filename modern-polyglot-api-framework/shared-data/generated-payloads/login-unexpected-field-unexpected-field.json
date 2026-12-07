@@ -1,0 +1,24 @@
+{
+  "id": "login-unexpected-field-unexpected-field",
+  "category": "unexpected-field",
+  "title": "unexpected field",
+  "method": "POST",
+  "path": "/auth/login",
+  "payload": {
+    "username": "not-a-user",
+    "password": "invalid-password",
+    "expiresInMins": 1,
+    "unexpectedField": "<script>alert(1)</script>"
+  },
+  "expect": {
+    "rejected": true,
+    "statusCodes": [
+      400,
+      401,
+      403,
+      415,
+      422
+    ]
+  },
+  "source": "offline"
+}

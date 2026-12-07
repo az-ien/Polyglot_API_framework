@@ -8,5 +8,5 @@ def test_login_matches_the_scenario(environment: TargetEnvironment) -> None:
     ContractCatalog.load().run_login(environment)
 
 
-def test_smoke_calls_match_the_scenario(api: ApiClient) -> None:
-    ContractCatalog.load().run_smoke(api)
+def test_smoke_calls_match_the_scenario(api: ApiClient, environment: TargetEnvironment) -> None:
+    ContractCatalog.load().run_smoke(api, environment)

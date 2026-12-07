@@ -6,6 +6,7 @@ import com.framework.base.ContractCatalog;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -30,26 +31,21 @@ class ScenarioDrivenTest extends BaseApiTest {
 
     @Test
     void loginMatchesTheScenario() {
-        JsonNode login = catalog.scenarios().path("login");
-        ContractCatalog.Operation operation = catalog.operation(login.path("operationId").asText());
-        Response response = given()
-                .queryParams(credentials(operation))
-        .when()
-                .request(operation.method(), operation.path())
-        .then()
-                .extract()
-                .response();
-
-        JsonNode success = login.path("success");
-        assertThat(response.statusCode()).isEqualTo(success.path("status").asInt());
-        if (success.hasNonNull("bodyContains")) {
-            assertThat(response.asString().toLowerCase()).contains(success.path("bodyContains").asText().toLowerCase());
-        }
+        Assumptions.assumeTrue(catalog.scenarios().path("login").hasNonNull("operationId"), "this scenario has no login");
+        performLogin(authVariables());
     }
 
     @Test
     void smokeCallsMatchTheScenario() throws IOException {
-        Map<String, Object> saved = new HashMap<>();
+        Map<String, Object> saved = authVariables();
+        Map<String, String> headers = new HashMap<>();
+        JsonNode auth = catalog.scenarios().path("auth");
+        if (auth.hasNonNull("header") && catalog.scenarios().path("login").hasNonNull("operationId")) {
+            performLogin(saved);
+            Object value = ContractCatalog.substitute(auth.get("value"), saved);
+            String scheme = auth.path("scheme").asText("");
+            headers.put(auth.path("header").asText(), scheme.isBlank() ? String.valueOf(value) : scheme + " " + value);
+        }
         for (JsonNode step : catalog.scenarios().path("smoke")) {
             ContractCatalog.Operation operation = catalog.operation(step.path("operationId").asText());
             Map<String, Object> pathParams = mapOf(step.path("path"), saved);
@@ -57,7 +53,7 @@ class ScenarioDrivenTest extends BaseApiTest {
             Object body = ContractCatalog.substitute(step.get("body"), saved);
             String requestPath = ContractCatalog.applyPath(operation.path(), pathParams);
 
-            RequestSpecification request = given().queryParams(query);
+            RequestSpecification request = given().queryParams(query).headers(headers);
             if (body != null) {
                 request = request.contentType(ContentType.JSON).body(body);
             }
@@ -97,8 +93,54 @@ class ScenarioDrivenTest extends BaseApiTest {
         assertThat(described).as("pact describes " + operation.method() + " " + operation.path()).isTrue();
     }
 
+    private Map<String, Object> performLogin(Map<String, Object> saved) {
+        JsonNode login = catalog.scenarios().path("login");
+        ContractCatalog.Operation operation = catalog.operation(login.path("operationId").asText());
+        Object body = login.has("body") ? ContractCatalog.substitute(login.get("body"), saved) : null;
+        Map<String, Object> query = new HashMap<>();
+        if (body == null) {
+            query.putAll(credentials(operation));
+        }
+        query.putAll(mapOf(login.path("query"), saved));
+
+        RequestSpecification request = given().queryParams(query);
+        if (body != null) {
+            request = request.contentType(ContentType.JSON).body(body);
+        }
+        Response response = request.when().request(operation.method(), operation.path()).then().extract().response();
+        JsonNode success = login.path("success");
+        assertThat(response.statusCode()).isEqualTo(success.path("status").asInt());
+        if (success.hasNonNull("bodyContains")) {
+            assertThat(response.asString().toLowerCase()).contains(success.path("bodyContains").asText().toLowerCase());
+            return saved;
+        }
+        Object parsed = response.jsonPath().get();
+        assertShape(success, parsed, saved);
+        login.path("save").fields().forEachRemaining(entry ->
+                saved.put(entry.getKey(), ContractCatalog.readPath(parsed, entry.getValue().asText())));
+        return saved;
+    }
+
+    private Map<String, Object> authVariables() {
+        Map<String, Object> saved = new HashMap<>();
+        JsonNode auth = environment().path("auth");
+        if (auth.isObject()) {
+            if (auth.hasNonNull("username")) {
+                saved.put("auth.username", auth.get("username").asText());
+            }
+            if (auth.hasNonNull("password")) {
+                saved.put("auth.password", auth.get("password").asText());
+            }
+        }
+        return saved;
+    }
+
     private Map<String, Object> credentials(ContractCatalog.Operation operation) {
         Map<String, Object> query = new HashMap<>();
+        JsonNode auth = environment().path("auth");
+        if (!auth.isObject()) {
+            return query;
+        }
         JsonNode parameters = catalogParameters(operation);
         for (JsonNode parameter : parameters) {
             if (!"query".equals(parameter.path("in").asText())) {
@@ -134,7 +176,7 @@ class ScenarioDrivenTest extends BaseApiTest {
                 assertThat(items.get(0)).containsKey(field.asText());
             }
         }
-        if ("object".equals(expectation.path("kind").asText())) {
+        if ("object".equals(expectation.path("kind").asText()) || expectation.path("required").isArray()) {
             assertThat(parsed).isInstanceOf(Map.class);
             Map<String, Object> record = (Map<String, Object>) parsed;
             for (JsonNode field : expectation.path("required")) {

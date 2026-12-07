@@ -25,7 +25,7 @@ class AuthSettings(BaseModel):
 class TargetEnvironment(BaseModel):
     name: str
     baseUrl: str
-    auth: AuthSettings
+    auth: AuthSettings | None = None
     requestTimeoutMs: int
 
 
@@ -67,11 +67,12 @@ def load_environment() -> TargetEnvironment:
         raise KeyError(f"Environment '{selected}' is not defined in specs/environments.json") from exc
     if os.environ.get("API_BASE_URL"):
         raw["baseUrl"] = os.environ["API_BASE_URL"]
-    auth = raw.setdefault("auth", {})
-    if os.environ.get("API_USERNAME"):
-        auth["username"] = os.environ["API_USERNAME"]
-    if os.environ.get("API_PASSWORD"):
-        auth["password"] = os.environ["API_PASSWORD"]
+    auth = raw.get("auth")
+    if isinstance(auth, dict):
+        if os.environ.get("API_USERNAME"):
+            auth["username"] = os.environ["API_USERNAME"]
+        if os.environ.get("API_PASSWORD"):
+            auth["password"] = os.environ["API_PASSWORD"]
     return TargetEnvironment.model_validate(raw)
 
 

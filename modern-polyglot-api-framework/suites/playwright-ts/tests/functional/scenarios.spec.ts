@@ -2,14 +2,16 @@ import { expect, test, type APIRequestContext, type APIResponse } from "@playwri
 import { loadEnvironment } from "../../support/environment";
 import {
   applyPath,
+  authorizationHeader,
   loadScenarios,
   loadSpec,
   operation,
   readPath,
+  seedAuth,
   substitute,
   valuesEqual,
   type Expectation,
-  type SmokeStep,
+  type LoginStep,
 } from "../../support/contract";
 
 const environment = loadEnvironment();
@@ -18,13 +20,19 @@ const scenarios = loadScenarios();
 
 test.describe("scenario contract", () => {
   test("login matches the scenario", async ({ request }) => {
-    const response = await send(request, scenarios.login.operationId, {}, scenarios.login.query ?? {}, undefined);
-    await assertScenario(response, scenarios.login.success, {});
+    test.skip(scenarios.login === undefined, "this scenario has no login");
+    const saved = seedAuth(environment.auth?.username, environment.auth?.password);
+    await performLogin(request, scenarios.login as LoginStep, saved);
   });
 
   test("smoke calls match the scenario", async ({ request }) => {
     test.setTimeout(60_000);
-    const saved: Record<string, unknown> = {};
+    const saved = seedAuth(environment.auth?.username, environment.auth?.password);
+    let headers: Record<string, string> = {};
+    if (scenarios.login && scenarios.auth) {
+      await performLogin(request, scenarios.login, saved);
+      headers = authorizationHeader(scenarios.auth, saved);
+    }
     for (const step of scenarios.smoke) {
       const response = await send(
         request,
@@ -32,12 +40,28 @@ test.describe("scenario contract", () => {
         (substitute(step.path ?? {}, saved) ?? {}) as Record<string, unknown>,
         (substitute(step.query ?? {}, saved) ?? {}) as Record<string, unknown>,
         substitute(step.body, saved),
+        headers,
       );
       const body = await assertScenario(response, step.expect, saved);
-      remember(step, body, saved);
+      remember(step.save, body, saved);
     }
   });
 });
+
+async function performLogin(
+  request: APIRequestContext,
+  login: LoginStep,
+  saved: Record<string, unknown>,
+): Promise<void> {
+  const body = login.body === undefined ? undefined : substitute(login.body, saved);
+  const query = {
+    ...(body === undefined ? credentialQuery(login.operationId) : {}),
+    ...((substitute(login.query ?? {}, saved) ?? {}) as Record<string, unknown>),
+  };
+  const response = await send(request, login.operationId, {}, query, body, {});
+  const parsed = await assertScenario(response, login.success, saved);
+  remember(login.save, parsed, saved);
+}
 
 async function send(
   request: APIRequestContext,
@@ -45,36 +69,32 @@ async function send(
   pathParams: Record<string, unknown>,
   query: Record<string, unknown>,
   body: unknown,
+  headers: Record<string, string>,
 ): Promise<APIResponse> {
   const target = operation(spec, operationId);
-  const params = { ...credentialQuery(target.path, operationId), ...query };
   return request.fetch(applyPath(target.path, pathParams), {
     method: target.method,
-    params,
+    params: query,
     data: body === undefined ? undefined : body,
+    headers,
   });
 }
 
-function credentialQuery(template: string, operationId: string): Record<string, string> {
-  if (operationId !== scenarios.login.operationId) {
-    return {};
-  }
-  const defined = new Set(queryParameterNames(template));
+function credentialQuery(operationId: string): Record<string, string> {
+  const target = operation(spec, operationId);
+  const methods = ((spec.paths as Record<string, Record<string, { parameters?: Array<{ name: string; in: string }> }>>)[
+    target.path
+  ] ?? {});
+  const parameters = methods[target.method.toLowerCase()]?.parameters ?? [];
+  const defined = new Set(parameters.filter((parameter) => parameter.in === "query").map((parameter) => parameter.name));
   const credentials: Record<string, string> = {};
-  if (defined.has("username")) {
+  if (defined.has("username") && environment.auth?.username) {
     credentials.username = environment.auth.username;
   }
-  if (defined.has("password")) {
+  if (defined.has("password") && environment.auth?.password) {
     credentials.password = environment.auth.password;
   }
   return credentials;
-}
-
-function queryParameterNames(template: string): string[] {
-  const methods = ((spec.paths as Record<string, Record<string, { parameters?: Array<{ name: string; in: string }> }>>)[template] ?? {});
-  const target = operation(spec, scenarios.login.operationId);
-  const parameters = methods[target.method.toLowerCase()]?.parameters ?? [];
-  return parameters.filter((parameter) => parameter.in === "query").map((parameter) => parameter.name);
 }
 
 async function assertScenario(
@@ -96,7 +116,7 @@ async function assertScenario(
       expect(items[0][field]).toBeDefined();
     }
   }
-  if (expectation.kind === "object") {
+  if (expectation.kind === "object" || (expectation.required ?? []).length > 0) {
     expect(typeof body).toBe("object");
     const record = body as Record<string, unknown>;
     for (const field of expectation.required ?? []) {
@@ -111,8 +131,12 @@ async function assertScenario(
   return body;
 }
 
-function remember(step: SmokeStep, body: unknown, saved: Record<string, unknown>): void {
-  for (const [name, expression] of Object.entries(step.save ?? {})) {
+function remember(
+  save: Record<string, string> | undefined,
+  body: unknown,
+  saved: Record<string, unknown>,
+): void {
+  for (const [name, expression] of Object.entries(save ?? {})) {
     saved[name] = readPath(body, expression);
   }
 }

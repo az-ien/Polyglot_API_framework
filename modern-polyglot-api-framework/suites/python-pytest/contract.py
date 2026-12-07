@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+import pytest
 import requests
 import yaml
 
@@ -39,22 +40,24 @@ class ContractCatalog:
         except KeyError as exc:
             raise KeyError(f"OpenAPI operationId '{operation_id}' was not found") from exc
 
-    def run_login(self, environment: TargetEnvironment) -> None:
-        login = self.scenarios["login"]
-        operation = self.operation(login["operationId"])
-        response = requests.request(
-            operation["method"],
-            environment.baseUrl.rstrip("/") + operation["path"],
-            params=credentials(self.spec, operation, environment),
-            timeout=environment.requestTimeoutMs / 1000,
-        )
-        success = login["success"]
-        assert response.status_code == success["status"], response.text
-        if "bodyContains" in success:
-            assert success["bodyContains"].lower() in response.text.lower()
+    def run_login(self, environment: TargetEnvironment) -> dict[str, Any]:
+        login = self.scenarios.get("login")
+        if not login:
+            pytest.skip("this scenario has no login")
+        return self._login(environment, seed_auth(environment))
 
-    def run_smoke(self, api: ApiClient) -> None:
-        saved: dict[str, Any] = {}
+    def _login(self, environment: TargetEnvironment, saved: dict[str, Any]) -> dict[str, Any]:
+        return execute_login(self, environment, saved)
+
+    def run_smoke(self, api: ApiClient, environment: TargetEnvironment) -> None:
+        saved = seed_auth(environment)
+        headers: dict[str, str] = {}
+        auth = self.scenarios.get("auth")
+        if auth and self.scenarios.get("login"):
+            saved = self._login(environment, saved)
+            secret = substitute(auth["value"], saved)
+            rendered = f"{auth['scheme']} {secret}" if auth.get("scheme") else str(secret)
+            headers[str(auth["header"])] = rendered
         for step in self.scenarios["smoke"]:
             operation = self.operation(step["operationId"])
             path_params = substitute(step.get("path") or {}, saved)
@@ -65,6 +68,7 @@ class ContractCatalog:
                 apply_path(operation["path"], path_params),
                 params=query,
                 json=body,
+                headers=headers,
             )
             expectation = step["expect"]
             assert response.status_code == expectation["status"], f"{step['id']} returned {response.status_code}"
@@ -90,7 +94,18 @@ def index_operations(spec: dict[str, Any]) -> dict[str, dict[str, str]]:
     return found
 
 
+def seed_auth(environment: TargetEnvironment) -> dict[str, Any]:
+    if environment.auth is None:
+        return {}
+    return {
+        "auth.username": environment.auth.username,
+        "auth.password": environment.auth.password,
+    }
+
+
 def credentials(spec: dict[str, Any], operation: dict[str, str], environment: TargetEnvironment) -> dict[str, str]:
+    if environment.auth is None:
+        return {}
     parameters = spec["paths"][operation["path"]][operation["method"].lower()].get("parameters") or []
     names = {parameter["name"] for parameter in parameters if parameter.get("in") == "query"}
     query: dict[str, str] = {}
@@ -99,6 +114,31 @@ def credentials(spec: dict[str, Any], operation: dict[str, str], environment: Ta
     if "password" in names:
         query["password"] = environment.auth.password
     return query
+
+
+def execute_login(catalog: ContractCatalog, environment: TargetEnvironment, saved: dict[str, Any]) -> dict[str, Any]:
+    login = catalog.scenarios["login"]
+    operation = catalog.operation(login["operationId"])
+    body = substitute(login["body"], saved) if "body" in login else None
+    params: dict[str, Any] = {} if body is not None else credentials(catalog.spec, operation, environment)
+    params.update(substitute(login.get("query") or {}, saved))
+    response = requests.request(
+        operation["method"],
+        environment.baseUrl.rstrip("/") + operation["path"],
+        params=params,
+        json=body,
+        timeout=environment.requestTimeoutMs / 1000,
+    )
+    success = login["success"]
+    assert response.status_code == success["status"], response.text
+    if "bodyContains" in success:
+        assert success["bodyContains"].lower() in response.text.lower()
+        return saved
+    parsed = response.json()
+    assert_shape(success, parsed, saved)
+    for name, expression in (login.get("save") or {}).items():
+        saved[name] = read_path(parsed, expression)
+    return saved
 
 
 def substitute(value: Any, saved: dict[str, Any]) -> Any:
@@ -136,7 +176,7 @@ def assert_shape(expectation: dict[str, Any], parsed: Any, saved: dict[str, Any]
         assert len(parsed) >= int(expectation.get("minItems", 1))
         for field in expectation.get("itemsRequired") or []:
             assert field in parsed[0]
-    if expectation.get("kind") == "object":
+    if expectation.get("kind") == "object" or expectation.get("required"):
         assert isinstance(parsed, dict)
         for field in expectation.get("required") or []:
             assert field in parsed

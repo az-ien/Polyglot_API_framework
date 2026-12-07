@@ -29,10 +29,25 @@ export interface SmokeStep {
   save?: Record<string, string>;
 }
 
+export interface LoginStep {
+  operationId: string;
+  query?: Record<string, unknown>;
+  body?: Record<string, unknown>;
+  success: Expectation;
+  save?: Record<string, string>;
+}
+
+export interface AuthUse {
+  header: string;
+  scheme?: string;
+  value: string;
+}
+
 export interface Scenarios {
   consumer: string;
   provider: string;
-  login: { operationId: string; query?: Record<string, unknown>; success: Expectation };
+  login?: LoginStep;
+  auth?: AuthUse;
   pact: { operationId: string; query?: Record<string, unknown> };
   smoke: SmokeStep[];
 }
@@ -152,6 +167,22 @@ export function applyPath(template: string, pathParams: Record<string, unknown>)
     resolved = resolved.replace(`{${key}}`, encodeURIComponent(String(value)));
   }
   return resolved.replace(/^\/+/, "");
+}
+
+export function seedAuth(username?: string, password?: string): Record<string, unknown> {
+  return {
+    "auth.username": username,
+    "auth.password": password,
+  };
+}
+
+export function authorizationHeader(auth: AuthUse | undefined, saved: Record<string, unknown>): Record<string, string> {
+  if (!auth) {
+    return {};
+  }
+  const secret = substitute(auth.value, saved);
+  const rendered = auth.scheme ? `${auth.scheme} ${String(secret)}` : String(secret);
+  return { [auth.header]: rendered };
 }
 
 export function valuesEqual(actual: unknown, expected: unknown): boolean {

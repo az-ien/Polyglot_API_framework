@@ -9,7 +9,7 @@ export interface AuthSettings {
 export interface TargetEnvironment {
   name: string;
   baseUrl: string;
-  auth: AuthSettings;
+  auth?: AuthSettings;
   requestTimeoutMs: number;
 }
 
@@ -46,10 +46,11 @@ export function loadEnvironment(): TargetEnvironment {
   return {
     ...environment,
     baseUrl: process.env.API_BASE_URL || environment.baseUrl,
-    auth: {
-      ...environment.auth,
-      username: process.env.API_USERNAME || environment.auth.username,
-      password: process.env.API_PASSWORD || environment.auth.password,
-    },
+    auth: environment.auth
+      ? {
+          username: process.env.API_USERNAME || environment.auth.username,
+          password: process.env.API_PASSWORD || environment.auth.password,
+        }
+      : undefined,
   };
 }

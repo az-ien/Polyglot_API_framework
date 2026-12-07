@@ -6,7 +6,7 @@ on:
       - main
 
 env:
-  API_ENV: petstore
+  API_ENV: notes
 
 jobs:
   typescript:

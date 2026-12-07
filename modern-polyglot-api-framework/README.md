@@ -95,7 +95,7 @@ modern-polyglot-api-framework/
 | `OPENAI_BASE_URL` | OpenAI-compatible API root. Default `https://api.openai.com/v1` |
 | `OPENAI_MODEL` | Chat model. Default `gpt-4o-mini` |
 
-Do not commit real credentials. Petstore accepts the demo user so the suites run out of the box. The GitHub workflow sets `API_ENV=petstore` on a push to `main`. The base URL stays in `specs/environments.json`.
+Do not commit real credentials. Petstore accepts the demo user so the suites run out of the box. The GitHub workflow sets `API_ENV=notes` on a push to `main`. The base URL stays in `specs/environments.json`.
 
 ## The scenario file
 

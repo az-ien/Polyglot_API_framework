@@ -1,12 +1,11 @@
 {
-  "id": "createnote-missing-field-missing-description",
+  "id": "postrequest-missing-field-missing-name",
   "category": "missing-field",
-  "title": "missing description",
+  "title": "missing name",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": "sample",
-    "category": "sample"
+    "quantity": 1
   },
   "expect": {
     "rejected": true,

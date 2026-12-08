@@ -1,13 +1,12 @@
 {
-  "id": "createnote-type-mismatch-title-as-number",
+  "id": "postrequest-type-mismatch-quantity-as-string",
   "category": "type-mismatch",
-  "title": "title as number",
+  "title": "quantity as string",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": 1,
-    "description": "sample",
-    "category": "sample"
+    "name": "sample",
+    "quantity": "not-a-number"
   },
   "expect": {
     "rejected": true,

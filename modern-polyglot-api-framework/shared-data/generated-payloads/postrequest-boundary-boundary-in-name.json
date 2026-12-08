@@ -1,13 +1,12 @@
 {
-  "id": "createnote-boundary-boundary-in-title",
+  "id": "postrequest-boundary-boundary-in-name",
   "category": "boundary",
-  "title": "boundary in title",
+  "title": "boundary in name",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": "../../../../etc/passwd",
-    "description": "sample",
-    "category": "sample"
+    "name": "../../../../etc/passwd",
+    "quantity": 1
   },
   "expect": {
     "rejected": true,

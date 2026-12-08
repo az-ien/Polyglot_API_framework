@@ -1,15 +1,12 @@
 {
-  "id": "createnote-type-mismatch-title-as-object",
+  "id": "postrequest-type-mismatch-quantity-as-boolean",
   "category": "type-mismatch",
-  "title": "title as object",
+  "title": "quantity as boolean",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": {
-      "nested": true
-    },
-    "description": "sample",
-    "category": "sample"
+    "name": "sample",
+    "quantity": true
   },
   "expect": {
     "rejected": true,

@@ -1,13 +1,12 @@
 {
-  "id": "createnote-unexpected-field-unexpected-field",
+  "id": "postrequest-unexpected-field-unexpected-field",
   "category": "unexpected-field",
   "title": "unexpected field",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": "sample",
-    "description": "sample",
-    "category": "sample",
+    "name": "sample",
+    "quantity": 1,
     "unexpectedField": "<script>alert(1)</script>"
   },
   "expect": {

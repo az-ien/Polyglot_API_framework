@@ -1,13 +1,14 @@
 {
-  "id": "createnote-type-mismatch-category-as-number",
+  "id": "postrequest-type-mismatch-name-as-object",
   "category": "type-mismatch",
-  "title": "category as number",
+  "title": "name as object",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": "sample",
-    "description": "sample",
-    "category": 1
+    "name": {
+      "nested": true
+    },
+    "quantity": 1
   },
   "expect": {
     "rejected": true,

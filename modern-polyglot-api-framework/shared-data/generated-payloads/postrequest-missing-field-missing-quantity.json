@@ -1,13 +1,11 @@
 {
-  "id": "createnote-boundary-empty-title",
-  "category": "boundary",
-  "title": "empty title",
+  "id": "postrequest-missing-field-missing-quantity",
+  "category": "missing-field",
+  "title": "missing quantity",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": "",
-    "description": "sample",
-    "category": "sample"
+    "name": "sample"
   },
   "expect": {
     "rejected": true,

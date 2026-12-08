@@ -1,13 +1,12 @@
 {
-  "id": "createnote-sqli-sqli-in-title-3",
+  "id": "postrequest-sqli-sqli-in-name-2",
   "category": "sqli",
-  "title": "sqli in title",
+  "title": "sqli in name",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": "1; DROP TABLE users",
-    "description": "sample",
-    "category": "sample"
+    "name": "admin'--",
+    "quantity": 1
   },
   "expect": {
     "rejected": true,

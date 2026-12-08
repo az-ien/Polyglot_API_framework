@@ -1,13 +1,12 @@
 {
-  "id": "createnote-null-description-as-null",
+  "id": "postrequest-null-quantity-as-null",
   "category": "null",
-  "title": "description as null",
+  "title": "quantity as null",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": "sample",
-    "description": null,
-    "category": "sample"
+    "name": "sample",
+    "quantity": null
   },
   "expect": {
     "rejected": true,

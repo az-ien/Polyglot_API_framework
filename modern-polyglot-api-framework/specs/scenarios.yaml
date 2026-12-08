@@ -1,73 +1,32 @@
 consumer: polyglot-playwright-consumer
-provider: expanding-notes
-login:
-  operationId: loginUser
-  body:
-    email: "{{auth.username}}"
-    password: "{{auth.password}}"
-  success:
-    status: 200
-    kind: object
-    required: [success, status, message, data]
-    equals:
-      success: true
-  save:
-    token: data.token
-auth:
-  header: x-auth-token
-  value: "{{token}}"
+provider: httpbin
 pact:
-  operationId: healthCheck
+  operationId: getUuid
 smoke:
-  - id: health-check
-    operationId: healthCheck
+  - id: get-echo
+    operationId: getRequest
     expect:
       status: 200
       kind: object
-      required: [success, status, message]
+      required: [args, headers, method, origin, url]
       equals:
-        success: true
-        message: Notes API is Running
-  - id: create-note
-    operationId: createNote
+        method: GET
+        url: "https://httpbin.org/get"
+  - id: uuid
+    operationId: getUuid
+    expect:
+      status: 200
+      kind: object
+      required: [uuid]
+  - id: post-echo
+    operationId: postRequest
     body:
-      title: Polyglot framework note
-      description: Created by the polyglot API framework
-      category: Work
+      name: sample
+      quantity: 1
     expect:
       status: 200
       kind: object
-      required: [success, status, message, data]
+      required: [args, data, json, method, origin, url]
       equals:
-        success: true
-    save:
-      noteId: data.id
-  - id: list-notes
-    operationId: listNotes
-    expect:
-      status: 200
-      kind: object
-      required: [success, status, message, data]
-      equals:
-        success: true
-  - id: note-by-id
-    operationId: getNoteById
-    path:
-      id: "{{noteId}}"
-    expect:
-      status: 200
-      kind: object
-      required: [success, status, message, data]
-      equals:
-        success: true
-  - id: delete-note
-    operationId: deleteNote
-    path:
-      id: "{{noteId}}"
-    expect:
-      status: 200
-      kind: object
-      required: [success, status, message]
-      equals:
-        success: true
-        message: Note successfully deleted
+        method: POST
+        url: "https://httpbin.org/post"

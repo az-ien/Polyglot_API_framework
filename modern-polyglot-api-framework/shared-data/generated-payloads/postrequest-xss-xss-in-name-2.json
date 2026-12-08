@@ -1,13 +1,12 @@
 {
-  "id": "createnote-xss-xss-in-title",
+  "id": "postrequest-xss-xss-in-name-2",
   "category": "xss",
-  "title": "xss in title",
+  "title": "xss in name",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": "<script>alert(1)</script>",
-    "description": "sample",
-    "category": "sample"
+    "name": "\"><img src=x onerror=alert(1)>",
+    "quantity": 1
   },
   "expect": {
     "rejected": true,

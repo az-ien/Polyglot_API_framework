@@ -1,196 +1,118 @@
 openapi: 3.0.3
 info:
-  title: Practice Software Testing Notes
+  title: httpbin
   version: 1.0.0
   description: |
-    Contract slice for the public Notes API used by the polyglot API framework.
-    Covers health, login, and creating, reading, and deleting a note.
+    Contract slice for the public httpbin service used by the polyglot API framework.
+    Covers the request echo, a generated UUID, and a JSON post.
 servers:
-  - url: https://practice.expandtesting.com/notes/api
-    description: Practice Software Testing Notes API
+  - url: https://httpbin.org
+    description: httpbin
 tags:
-  - name: Health
-  - name: Users
-  - name: Notes
+  - name: Request inspection
 paths:
-  /health-check:
+  /get:
     get:
-      tags: [Health]
-      operationId: healthCheck
-      summary: Check that the Notes API is running
+      tags: [Request inspection]
+      operationId: getRequest
+      summary: Return the GET request
       responses:
         "200":
-          description: The API is running
+          description: The echoed GET request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/HealthStatus"
-  /users/login:
-    post:
-      tags: [Users]
-      operationId: loginUser
-      summary: Log in with email and password
-      responses:
-        "200":
-          description: Login succeeded and a token was returned
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuthResponse"
-  /notes:
+                $ref: "#/components/schemas/GetEcho"
+  /uuid:
     get:
-      tags: [Notes]
-      operationId: listNotes
-      summary: List notes for the logged-in user
+      tags: [Request inspection]
+      operationId: getUuid
+      summary: Return a UUID
       responses:
         "200":
-          description: The notes belonging to the user
+          description: A generated UUID
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/NoteList"
+                $ref: "#/components/schemas/UuidResponse"
+  /post:
     post:
-      tags: [Notes]
-      operationId: createNote
-      summary: Create a note
+      tags: [Request inspection]
+      operationId: postRequest
+      summary: Return the POST request
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/NoteCreate"
+              $ref: "#/components/schemas/SampleBody"
       responses:
         "200":
-          description: The note was created
+          description: The echoed POST request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/NoteEnvelope"
-  /notes/{id}:
-    get:
-      tags: [Notes]
-      operationId: getNoteById
-      summary: Read one note
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: The note
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NoteEnvelope"
-    delete:
-      tags: [Notes]
-      operationId: deleteNote
-      summary: Delete one note
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: The note was deleted
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StatusMessage"
+                $ref: "#/components/schemas/PostEcho"
 components:
   schemas:
-    StatusMessage:
+    SampleBody:
       type: object
       additionalProperties: true
-      required: [success, status, message]
+      required: [name, quantity]
       properties:
-        success:
-          type: boolean
-        status:
-          type: integer
-        message:
+        name:
           type: string
-    HealthStatus:
+        quantity:
+          type: integer
+    GetEcho:
       type: object
       additionalProperties: true
-      required: [success, status, message]
+      required: [args, headers, method, origin, url]
       properties:
-        success:
-          type: boolean
-        status:
-          type: integer
-        message:
-          type: string
-    AuthResponse:
-      type: object
-      additionalProperties: true
-      required: [success, status, message, data]
-      properties:
-        success:
-          type: boolean
-        status:
-          type: integer
-        message:
-          type: string
-        data:
+        args:
           type: object
           additionalProperties: true
-          required: [token]
-          properties:
-            token:
-              type: string
-    NoteCreate:
-      type: object
-      additionalProperties: true
-      required: [title, description, category]
-      properties:
-        title:
-          type: string
-        description:
-          type: string
-        category:
-          type: string
-    NoteEnvelope:
-      type: object
-      additionalProperties: true
-      required: [success, status, message, data]
-      properties:
-        success:
-          type: boolean
-        status:
-          type: integer
-        message:
-          type: string
-        data:
+        headers:
           type: object
           additionalProperties: true
-          required: [id, title, description, category]
-          properties:
-            id:
-              type: string
-            title:
-              type: string
-            description:
-              type: string
-            category:
-              type: string
-    NoteList:
+        method:
+          type: string
+        origin:
+          type: string
+        url:
+          type: string
+    UuidResponse:
       type: object
       additionalProperties: true
-      required: [success, status, message, data]
+      required: [uuid]
       properties:
-        success:
-          type: boolean
-        status:
-          type: integer
-        message:
+        uuid:
           type: string
+    PostEcho:
+      type: object
+      additionalProperties: true
+      required: [args, data, json, method, origin, url]
+      properties:
+        args:
+          type: object
+          additionalProperties: true
         data:
-          type: array
-          items:
-            type: object
-            additionalProperties: true
+          type: string
+        files:
+          type: object
+          additionalProperties: true
+        form:
+          type: object
+          additionalProperties: true
+        headers:
+          type: object
+          additionalProperties: true
+        json:
+          type: object
+          additionalProperties: true
+        method:
+          type: string
+        origin:
+          type: string
+        url:
+          type: string

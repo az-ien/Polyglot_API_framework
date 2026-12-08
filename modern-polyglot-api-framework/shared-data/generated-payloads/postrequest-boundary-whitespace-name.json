@@ -1,13 +1,12 @@
 {
-  "id": "createnote-null-title-as-null",
-  "category": "null",
-  "title": "title as null",
+  "id": "postrequest-boundary-whitespace-name",
+  "category": "boundary",
+  "title": "whitespace name",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": null,
-    "description": "sample",
-    "category": "sample"
+    "name": "   ",
+    "quantity": 1
   },
   "expect": {
     "rejected": true,

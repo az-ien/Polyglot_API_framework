@@ -1,12 +1,12 @@
 {
-  "id": "createnote-missing-field-missing-title",
-  "category": "missing-field",
-  "title": "missing title",
+  "id": "postrequest-sqli-sqli-in-name",
+  "category": "sqli",
+  "title": "sqli in name",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "description": "sample",
-    "category": "sample"
+    "name": "' OR '1'='1",
+    "quantity": 1
   },
   "expect": {
     "rejected": true,

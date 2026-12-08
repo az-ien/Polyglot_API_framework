@@ -1,13 +1,12 @@
 {
-  "id": "createnote-boundary-whitespace-title",
+  "id": "postrequest-boundary-boundary-in-name-2",
   "category": "boundary",
-  "title": "whitespace title",
+  "title": "boundary in name",
   "method": "POST",
-  "path": "/notes",
+  "path": "/post",
   "payload": {
-    "title": "   ",
-    "description": "sample",
-    "category": "sample"
+    "name": "..\\..\\windows\\win.ini",
+    "quantity": 1
   },
   "expect": {
     "rejected": true,

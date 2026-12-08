@@ -1,13 +1,9 @@
 {
-  "activeEnvironment": "notes",
+  "activeEnvironment": "httpbin",
   "environments": {
-    "notes": {
-      "name": "notes",
-      "baseUrl": "https://practice.expandtesting.com/notes/api",
-      "auth": {
-        "username": "polyglot.framework.notes@example.com",
-        "password": "PolyglotNotes1!"
-      },
+    "httpbin": {
+      "name": "httpbin",
+      "baseUrl": "https://httpbin.org",
       "requestTimeoutMs": 20000
     }
   }

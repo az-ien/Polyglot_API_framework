@@ -1,4 +1,4 @@
-"""Exercise Petstore login and the shared fuzz corpus."""
+"""Send the generated payloads and require each response to stay below HTTP 500."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def payload_cases() -> list[dict]:
 
 
 @pytest.mark.parametrize("case", payload_cases(), ids=lambda case: case["id"])
-def test_fuzzed_payload_does_not_crash_petstore(api: ApiClient, case: dict) -> None:
+def test_fuzzed_payload_does_not_crash_the_api(api: ApiClient, case: dict) -> None:
     kwargs: dict[str, Any] = {}
     if case["method"] in {"POST", "PUT", "PATCH"}:
         kwargs["json"] = case["payload"]

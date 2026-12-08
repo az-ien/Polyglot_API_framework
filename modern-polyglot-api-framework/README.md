@@ -195,7 +195,7 @@ Java and Pytest load the pact whose provider name matches `scenarios.yaml`. An o
 
 The payload generator builds cases from every `POST`, `PUT`, and `PATCH` that has an `application/json` request body. Leave `requestBody` off the login operation when bad passwords should not be sent. Java checks live JSON against the 200 or 201 schema, so a field listed in `required` must be present in the real response.
 
-The merged report label is `activeEnvironment` from `specs/environments.json`, or `API_ENV` when that variable is set.
+The merged report shows `activeEnvironment` and `baseUrl` from `specs/environments.json`. `API_ENV` and `API_BASE_URL` replace those values when they are set.
 
 ## Prerequisites
 

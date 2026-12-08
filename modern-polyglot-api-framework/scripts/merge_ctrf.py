@@ -55,7 +55,7 @@ def main() -> int:
         "results": {
             "tool": {"name": "polyglot-ctrf-merge", "version": "1.0.0"},
             "summary": summary,
-            "environment": {"testEnvironment": active_environment_name()},
+            "environment": target_environment(),
             "tests": tests,
         },
     }
@@ -67,12 +67,12 @@ def main() -> int:
     return 0
 
 
-def active_environment_name() -> str:
-    selected = os.environ.get("API_ENV")
-    if selected:
-        return selected
+def target_environment() -> dict[str, str]:
     document = json.loads((ROOT / "specs" / "environments.json").read_text(encoding="utf-8"))
-    return str(document.get("activeEnvironment") or "local")
+    selected = os.environ.get("API_ENV") or str(document.get("activeEnvironment") or "local")
+    environment = (document.get("environments") or {}).get(selected) or {}
+    base_url = os.environ.get("API_BASE_URL") or str(environment.get("baseUrl") or "")
+    return {"testEnvironment": selected, "baseUrl": base_url}
 
 
 def decorate(test: dict[str, Any], tool_name: str) -> dict[str, Any]:
@@ -127,6 +127,9 @@ def render_html(report: dict[str, Any], tools: list[str]) -> str:
             )
         )
     tool_list = ", ".join(html.escape(tool) for tool in tools) or "none"
+    environment = report["results"].get("environment") or {}
+    target_name = html.escape(str(environment.get("testEnvironment") or ""))
+    base_url = html.escape(str(environment.get("baseUrl") or ""))
     cards = "".join(
         f"<article><p>{label}</p><strong>{summary[key]}</strong></article>"
         for label, key in (
@@ -198,7 +201,7 @@ def render_html(report: dict[str, Any], tools: list[str]) -> str:
 <body>
   <main>
     <h1>Polyglot API test report</h1>
-    <p class="lead">Merged CTRF results from {tool_list}.</p>
+    <p class="lead">Merged CTRF results from {tool_list}. Environment {target_name} at {base_url}.</p>
     <section class="cards">{cards}</section>
     <div class="filters">
       <button class="active" type="button" data-filter="all">All</button>

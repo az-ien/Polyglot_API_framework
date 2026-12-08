@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -54,7 +55,7 @@ def main() -> int:
         "results": {
             "tool": {"name": "polyglot-ctrf-merge", "version": "1.0.0"},
             "summary": summary,
-            "environment": {"testEnvironment": "notes"},
+            "environment": {"testEnvironment": active_environment_name()},
             "tests": tests,
         },
     }
@@ -64,6 +65,14 @@ def main() -> int:
     print(f"Merged {len(sources)} report(s), {summary['tests']} test(s) -> {args.out}")
     print(f"HTML report -> {args.html}")
     return 0
+
+
+def active_environment_name() -> str:
+    selected = os.environ.get("API_ENV")
+    if selected:
+        return selected
+    document = json.loads((ROOT / "specs" / "environments.json").read_text(encoding="utf-8"))
+    return str(document.get("activeEnvironment") or "local")
 
 
 def decorate(test: dict[str, Any], tool_name: str) -> dict[str, Any]:

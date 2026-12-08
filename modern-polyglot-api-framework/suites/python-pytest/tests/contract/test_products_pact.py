@@ -1,7 +1,8 @@
-"""Replay the Playwright consumer pact against the live Petstore provider."""
+"""Replay the Playwright consumer pact against the live provider named in the scenario file."""
 
 from __future__ import annotations
 
+import json
 import os
 from urllib.parse import urlsplit
 
@@ -14,14 +15,20 @@ from contract import ContractCatalog
 os.environ.setdefault("PACT_DO_NOT_TRACK", "true")
 
 
-def test_petstore_honours_the_pets_pact(environment: TargetEnvironment) -> None:
+def test_provider_honours_the_consumer_pact(environment: TargetEnvironment) -> None:
+    provider = str(ContractCatalog.load().scenarios["provider"])
     pact_dir = framework_root() / "shared-data" / "pacts"
-    pact_files = sorted(pact_dir.glob("*.json"))
-    assert pact_files, "No consumer pact found. Run the Playwright contract suite first."
+    pact_files = [
+        path
+        for path in sorted(pact_dir.glob("*.json"))
+        if json.loads(path.read_text(encoding="utf-8")).get("provider", {}).get("name") == provider
+    ]
+    assert pact_files, (
+        f"No consumer pact for provider '{provider}'. Run the Playwright contract suite first."
+    )
 
     host = urlsplit(environment.baseUrl).hostname
     assert host, f"Target base URL has no host: {environment.baseUrl}"
-    provider = str(ContractCatalog.load().scenarios["provider"])
     verifier = Verifier(provider, host=host).set_request_timeout(20_000)
     for pact_file in pact_files:
         verifier.add_source(str(pact_file))

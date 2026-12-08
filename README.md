@@ -1,7 +1,9 @@
 # Polyglot API framework
 
-Contract-first API tests for the [Swagger Petstore](https://petstore3.swagger.io/), written in TypeScript, Java, and Python against one OpenAPI file and one scenario file. The suites log in, list available pets, read one pet, and place an order, then merge their results into a single HTML report.
+Contract-first API tests in TypeScript, Java, and Python. All three runners read one OpenAPI file, one scenario file, and one environment file, then merge their results into a single HTML report.
 
-The framework, setup, and how to point it at another API are in [`modern-polyglot-api-framework`](modern-polyglot-api-framework/README.md).
+To test another API, edit those three files. The test suites, workflows, and this README stay as they are. The file list and the generated pact and payload outputs are in [Switching to another API](modern-polyglot-api-framework/README.md#switching-to-another-api).
 
-GitHub Actions loads [`.github/workflows/api-tests.yml`](.github/workflows/api-tests.yml) on a push to `main` and runs that project. The copy inside the project is the same pipeline for when that directory is the repository root.
+Setup and how a run works are in [`modern-polyglot-api-framework`](modern-polyglot-api-framework/README.md).
+
+GitHub Actions loads [`.github/workflows/api-tests.yml`](.github/workflows/api-tests.yml) on a push to `main`. It does not set `API_ENV`, so the job uses `activeEnvironment` in `specs/environments.json`. The copy inside the project is the same pipeline for when that directory is the repository root.
